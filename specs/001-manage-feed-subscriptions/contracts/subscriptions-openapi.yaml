@@ -1,0 +1,70 @@
+openapi: 3.0.3
+info:
+  title: RSS Feed Reader MVP Subscriptions API
+  version: 1.0.0
+paths:
+  /api/subscriptions:
+    get:
+      summary: List subscriptions in the current application session
+      responses:
+        "200":
+          description: Current subscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subscription"
+    post:
+      summary: Add a subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddSubscriptionRequest"
+      responses:
+        "201":
+          description: Subscription added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "400":
+          description: Empty or syntactically unusable address
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    AddSubscriptionRequest:
+      type: object
+      required:
+        - address
+      properties:
+        address:
+          type: string
+          example: "https://example.com/feed.xml"
+    Subscription:
+      type: object
+      required:
+        - address
+      properties:
+        address:
+          type: string
+          example: "https://example.com/feed.xml"
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "The subscription address is required."

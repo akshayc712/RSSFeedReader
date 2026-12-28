@@ -1,0 +1,71 @@
+@page "/"
+@using RSSFeedReader.UI.Services
+@inject SubscriptionApiClient Api
+
+<PageTitle>Subscriptions</PageTitle>
+
+<h1>Subscriptions</h1>
+
+<form @onsubmit="AddSubscription">
+    <label for="address">Feed address</label>
+    <input id="address" @bind="Address" />
+    <button type="submit" disabled="@IsSubmitting">Add subscription</button>
+</form>
+
+@if (!string.IsNullOrEmpty(StatusMessage))
+{
+    <p role="status">@StatusMessage</p>
+}
+
+@if (SubscriptionsList is null)
+{
+    <p>Loading subscriptions...</p>
+}
+else if (SubscriptionsList.Count == 0)
+{
+    <p>No subscriptions yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var subscription in SubscriptionsList)
+        {
+            <li>@subscription.Address</li>
+        }
+    </ul>
+}
+
+@code {
+    private string Address { get; set; } = string.Empty;
+    private string? StatusMessage { get; set; }
+    private IReadOnlyList<Subscription>? SubscriptionsList { get; set; }
+    private bool IsSubmitting { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshSubscriptionsAsync();
+    }
+
+    private async Task AddSubscription()
+    {
+        IsSubmitting = true;
+        StatusMessage = null;
+        var result = await Api.AddAsync(Address);
+        if (result.Success)
+        {
+            Address = string.Empty;
+            StatusMessage = "Subscription added.";
+            await RefreshSubscriptionsAsync();
+        }
+        else
+        {
+            StatusMessage = result.Error;
+        }
+        IsSubmitting = false;
+    }
+
+    private async Task RefreshSubscriptionsAsync()
+    {
+        SubscriptionsList = await Api.GetAllAsync();
+    }
+}
